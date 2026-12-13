@@ -1,0 +1,19 @@
+# FIRETRACK data may contain real reports, administrator records, and private evidence.
+/data/
+
+# Local Python and editor state
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Local Vercel output and static build artifacts
+.vercel/
+/dist/
+
+# OS metadata
+Thumbs.db
+.DS_Store

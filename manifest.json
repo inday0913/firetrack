@@ -1,0 +1,13 @@
+{
+  "name": "FIRETRACK — Fire Incident Reporting",
+  "short_name": "FIRETRACK",
+  "description": "Community fire incident reporting and monitoring.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#111827",
+  "icons": [
+    { "src": "/assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

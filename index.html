@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="Report and track fire incidents. In an emergency, contact your local emergency services directly.">
+  <title>FIRETRACK — Community Incident Reporting</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="preconnect" href="https://tile.openstreetmap.org">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/config.js"></script>
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="FIRETRACK home">
+      <span class="brand-mark" aria-hidden="true">F</span><span>FIRE<span class="brand-light">TRACK</span></span>
+    </a>
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation">☰</button>
+    <nav id="primary-nav" class="primary-nav" aria-label="Main navigation">
+      <a href="#report">Report</a><a href="#track">Track a report</a><a href="#map">Incident map</a>
+      <a href="#guide">How to use</a><button class="nav-login" id="admin-login-open" type="button">Personnel sign in <span aria-hidden="true">↗</span></button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <aside id="demo-notice" class="demo-notice hidden" role="status"><strong>Frontend demo only</strong><span>This hosted preview does not send reports to administrators. Submissions are not delivered or saved to a shared server.</span></aside>
+    <section class="hero section-wrap" id="home">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="live-dot"></span> COMMUNITY INCIDENT REPORTING</div>
+        <h1>When every<br>second <em>matters.</em></h1>
+        <p class="hero-intro">Share a fire incident's location and details with your local response team. Help them understand what is happening and where.</p>
+        <div class="hero-actions">
+          <a class="button button-danger" href="#report"><span aria-hidden="true">＋</span> Report fire incident</a>
+          <a class="button button-quiet" href="#track">Track a report <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="trust-note"><span class="trust-icon" aria-hidden="true">⌖</span><span>Your location is requested only when you choose to report or update it.</span></div>
+      </div>
+      <div class="hero-visual" aria-label="Illustration of a community response map">
+        <div class="map-art">
+          <div class="map-grid"></div><div class="road road-a"></div><div class="road road-b"></div><div class="road road-c"></div>
+          <span class="map-label map-label-a">RIVER DISTRICT</span><span class="map-label map-label-b">CENTRAL AVE</span>
+          <span class="map-pin pin-one"><i></i></span><span class="map-pin pin-two"><i></i></span>
+          <div class="map-card"><span class="map-card-icon">⌖</span><div><strong>Location ready</strong><small>Accurate incident details help responders</small></div></div>
+          <span class="map-ring"></span>
+        </div>
+        <div class="hero-caption"><span class="caption-dot"></span> A clearer picture. A faster response.</div>
+      </div>
+    </section>
+
+    <section class="alert-strip" role="note">
+      <span class="alert-symbol" aria-hidden="true">!</span>
+      <div><strong>In immediate danger? Contact emergency services directly.</strong><span>FIRETRACK is a reporting and monitoring tool. It does not dispatch responders or replace your local emergency number.</span></div>
+    </section>
+
+    <section class="section-wrap report-section" id="report">
+      <div class="section-heading">
+        <div><div class="eyebrow">01 / MAKE A REPORT</div><h2>Tell us what’s happening.</h2><p>Share what you know. You can review everything before submitting.</p></div>
+        <span class="section-index">REPORT AN INCIDENT</span>
+      </div>
+      <form id="report-form" class="report-layout">
+        <div class="form-main card">
+          <div class="form-topline"><span class="step-badge">01</span><div><h3>Incident details</h3><p>Fields marked <span class="required">*</span> are required.</p></div></div>
+          <div class="form-grid">
+            <label class="field field-wide">Incident title <span class="required">*</span>
+              <input name="title" maxlength="120" required placeholder="e.g. Smoke coming from a building">
+            </label>
+            <label class="field">Type of fire <span class="required">*</span>
+              <select name="fire_type" required><option value="">Select a type</option><option>Building</option><option>Vehicle</option><option>Wildland / vegetation</option><option>Electrical</option><option>Other / unsure</option></select>
+            </label>
+            <label class="field">Landmark or nearby place
+              <input name="landmark" maxlength="160" placeholder="e.g. Across from the public library">
+            </label>
+            <label class="field field-wide">What do you see? <span class="required">*</span>
+              <textarea name="description" rows="4" maxlength="2000" required placeholder="Describe the fire, visible smoke, people at risk, and other useful details. Do not put yourself in danger to investigate."></textarea>
+            </label>
+            <div class="field field-wide">
+              <span class="field-label">Incident location <span class="required">*</span></span>
+              <div class="location-box">
+                <div class="location-status"><span class="location-icon">⌖</span><div><strong id="location-title">Location not set</strong><small id="location-help">Use GPS or enter a location responders can find.</small></div></div>
+                <button class="button button-outline button-small" id="locate-button" type="button">Use my location</button>
+                <input name="address" id="address" maxlength="240" required placeholder="Street address, area, or map coordinates">
+                <div class="coordinate-row"><span id="coordinates">Coordinates not available</span><span id="accuracy"></span></div>
+                <div id="report-map" class="report-map" aria-label="Map for choosing an incident location"></div>
+                <small class="map-hint">Tap or click the map to adjust the pin. Location permission is optional; you can type an address instead. Address lookup sends coordinates to OpenStreetMap Nominatim.</small>
+                <input type="hidden" name="latitude" id="latitude"><input type="hidden" name="longitude" id="longitude"><input type="hidden" name="accuracy_m" id="accuracy_m">
+              </div>
+            </div>
+            <label class="field">Contact (optional)
+              <input name="contact" maxlength="120" autocomplete="tel" placeholder="Phone number or email">
+              <small>Only share contact details you are comfortable providing.</small>
+            </label>
+            <label class="field">Report time
+              <input id="captured-at" readonly aria-label="Time this report was prepared">
+              <input id="captured-at-iso" name="captured_at" type="hidden">
+              <small>Recorded when you prepare this report.</small>
+            </label>
+          </div>
+          <div class="form-topline evidence-heading"><span class="step-badge">02</span><div><h3>Supporting evidence <span class="optional">Optional</span></h3><p>Evidence supports review; it does not by itself verify an incident.</p></div></div>
+          <label class="upload-zone" for="evidence">
+            <input id="evidence" name="evidence" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" capture="environment" multiple>
+            <span class="upload-icon" aria-hidden="true">↑</span><strong>Add photos or video</strong><span>JPG, PNG, WEBP, MP4 or WEBM · 8 MB total</span>
+          </label>
+          <div id="evidence-preview" class="evidence-preview" aria-live="polite"></div>
+          <div class="form-actions"><span class="form-private">🔒 Contact details and evidence are restricted to signed-in personnel.</span><button class="button button-danger" type="submit" id="review-report">Review report <span aria-hidden="true">→</span></button></div>
+        </div>
+        <aside class="report-aside">
+          <div class="aside-card"><span class="aside-number">A</span><h3>Stay safe first.</h3><p>Move away from danger. Do not enter a burning building or approach a fire to gather information.</p></div>
+          <div class="aside-card aside-dark"><span class="aside-number">B</span><h3>Precise location helps.</h3><p>GPS can be inaccurate indoors. Check the map pin and add a nearby landmark if you can.</p><div class="accuracy-key"><span></span>High confidence <span></span>Approximate</div></div>
+          <div class="offline-card"><span class="offline-indicator" id="network-indicator"></span><div><strong id="network-label">Checking connection…</strong><small id="network-detail">Reports require a response from the reporting service.</small></div></div>
+        </aside>
+      </form>
+    </section>
+
+    <section class="track-section" id="track"><div class="section-wrap">
+      <div class="section-heading">
+        <div><div class="eyebrow">02 / FOLLOW PROGRESS</div><h2>Know where it stands.</h2><p>Enter the reference number you received after a report was accepted.</p></div>
+        <span class="section-index">REPORT TRACKING</span>
+      </div>
+      <form id="tracking-form" class="tracking-search card"><label for="tracking-reference">Incident reference</label><div class="tracking-controls"><span class="search-icon" aria-hidden="true">⌕</span><input id="tracking-reference" placeholder="e.g. FIRE-2026-0001" required autocomplete="off"><button class="button button-dark" type="submit">Check status <span aria-hidden="true">→</span></button></div><p>Offline drafts stored on this device have not yet been delivered and cannot be tracked by response personnel.</p></form>
+      <div id="tracking-result" aria-live="polite"></div><div id="local-reports" aria-live="polite"></div>
+    </div></section>
+
+    <section class="section-wrap map-section" id="map">
+      <div class="section-heading"><div><div class="eyebrow">03 / AWARENESS</div><h2>Incident locations.</h2><p>Report locations are visible only to signed-in response personnel. Markers do not confirm a fire or indicate dispatch.</p></div><span class="section-index">AUTHORIZED MAP</span></div>
+      <div class="map-shell"><div class="map-toolbar"><span class="map-toolbar-title"><span class="live-dot"></span> REPORTED INCIDENTS</span><label class="map-filter">Status <select id="map-status-filter"><option value="">All statuses</option><option>Submitted</option><option>Under Verification</option><option>Verified</option><option>Responding</option><option>Resolved</option><option>Rejected</option></select></label><button class="icon-button" id="refresh-map" type="button" aria-label="Refresh incident map">↻</button></div><div id="incident-map" class="incident-map" aria-label="Map of submitted reports"></div><div id="map-access-note" class="map-access-note">Sign in as authorized personnel to view reported incident locations.</div><div class="map-legend"><span><i class="legend-dot status-submitted"></i> Submitted</span><span><i class="legend-dot status-verified"></i> Verified</span><span><i class="legend-dot status-responding"></i> Responding</span><span><i class="legend-dot status-resolved"></i> Resolved</span></div></div>
+    </section>
+
+    <section class="dashboard-section" id="dashboard"><div class="section-wrap">
+      <div class="section-heading"><div><div class="eyebrow">PERSONNEL / OVERVIEW</div><h2>Response dashboard.</h2><p>Authorized personnel only. Sign in to view private report details and manage statuses.</p></div><button class="button button-outline" id="dashboard-signin" type="button">Personnel sign in <span aria-hidden="true">↗</span></button></div>
+      <div id="dashboard-content"><div class="dashboard-locked"><span class="lock-emblem">⌑</span><div><strong>Sign in required</strong><p>Reporter contact information and evidence are visible only to authorized personnel.</p></div><button class="button button-dark button-small" id="dashboard-login-open" type="button">Sign in</button></div></div>
+      <div id="dashboard-auth" class="hidden"></div>
+    </div></section>
+
+    <section class="guide-section" id="guide"><div class="section-wrap">
+      <div class="section-heading"><div><div class="eyebrow">04 / QUICK GUIDE</div><h2>Simple steps. Clear information.</h2><p>FIRETRACK helps organize reports; a person must review and verify each one.</p></div><span class="section-index">HOW TO USE FIRETRACK</span></div>
+      <div class="guide-tabs" role="tablist" aria-label="Choose a walkthrough"><button class="guide-tab active" id="resident-tab" role="tab" aria-selected="true" aria-controls="resident-steps">For residents</button><button class="guide-tab" id="personnel-tab" role="tab" aria-selected="false" aria-controls="personnel-steps">For response personnel</button></div>
+      <div class="steps-grid" id="resident-steps" role="tabpanel" aria-labelledby="resident-tab">
+        <article class="step-card"><span>01</span><h3>Open FIRETRACK</h3><p>Use the app in a supported browser. In immediate danger, contact emergency services directly.</p></article>
+        <article class="step-card"><span>02</span><h3>Allow location (optional)</h3><p>Allow GPS when prompted, or decline and enter the location manually.</p></article>
+        <article class="step-card"><span>03</span><h3>Start a report</h3><p>Choose “Report fire incident” to begin and request your current location.</p></article>
+        <article class="step-card"><span>04</span><h3>Check the location</h3><p>Wait for GPS, review accuracy, and correct the pin or add a street address and landmark.</p></article>
+        <article class="step-card"><span>05</span><h3>Describe what you see</h3><p>Enter the fire type and clear details. Do not approach the incident to gather information.</p></article>
+        <article class="step-card"><span>06</span><h3>Add supporting evidence</h3><p>Optionally attach a photo or video. Evidence supports review; it does not prove a report is genuine.</p></article>
+        <article class="step-card"><span>07</span><h3>Review the report</h3><p>Check the time, details, contact information, evidence, and location before continuing.</p></article>
+        <article class="step-card"><span>08</span><h3>Confirm submission</h3><p>Tick the confirmation box and submit. The app asks the service to record your report.</p></article>
+        <article class="step-card"><span>09</span><h3>Save the reference</h3><p>Use the unique reference shown only after the server confirms receipt.</p></article>
+        <article class="step-card"><span>10</span><h3>Track report status</h3><p>Enter your reference to view progress. Status does not confirm dispatch or response.</p></article>
+        <article class="step-card step-card-note"><span>!</span><h3>No connection?</h3><p>The draft stays on this device and is clearly marked not delivered until the service confirms receipt.</p></article>
+      </div>
+      <div class="steps-grid hidden" id="personnel-steps" role="tabpanel" aria-labelledby="personnel-tab">
+        <article class="step-card"><span>01</span><h3>Open personnel sign-in</h3><p>Choose the personnel sign-in control from the navigation or dashboard.</p></article>
+        <article class="step-card"><span>02</span><h3>Sign in securely</h3><p>Use an account provisioned by the system administrator. There are no public demo credentials.</p></article>
+        <article class="step-card"><span>03</span><h3>Review the dashboard</h3><p>Check report totals, pending verification, verified, active, and resolved counts.</p></article>
+        <article class="step-card"><span>04</span><h3>Open incoming reports</h3><p>Search or filter the incident list, then open a report to review its details.</p></article>
+        <article class="step-card"><span>05</span><h3>Inspect report information</h3><p>Review the description, timestamp, reporter details, and submitted evidence.</p></article>
+        <article class="step-card"><span>06</span><h3>Check the map</h3><p>Review the reported location and GPS accuracy. Media and GPS are not proof of authenticity.</p></article>
+        <article class="step-card"><span>07</span><h3>Verify or reject</h3><p>An authorized verifier records a decision. Rejections require a reason and are audit logged.</p></article>
+        <article class="step-card"><span>08</span><h3>Update incident status</h3><p>Personnel with the appropriate role move reports through the permitted response workflow.</p></article>
+        <article class="step-card"><span>09</span><h3>Monitor progress</h3><p>Refresh the dashboard to review changes. This app does not dispatch emergency services.</p></article>
+        <article class="step-card step-card-note"><span>!</span><h3>Need help?</h3><p>See README.md for account setup, secure deployment notes, and development instructions.</p></article>
+      </div>
+    </div></section>
+  </main>
+
+  <footer class="site-footer"><div class="section-wrap footer-main"><a class="brand footer-brand" href="#home"><span class="brand-mark">F</span><span>FIRE<span class="brand-light">TRACK</span></span></a><p>A clearer picture for safer communities.</p><div class="footer-links"><a href="#guide">How to use</a><button type="button" data-info="privacy">Privacy</button><button type="button" data-info="terms">Terms</button></div></div><div class="section-wrap footer-bottom"><span>© <span id="year"></span> FIRETRACK · Reporting tool, not an emergency dispatch service.</span><span>Map data © OpenStreetMap contributors</span></div></footer>
+
+  <dialog id="login-dialog" class="dialog"><form id="login-form" method="dialog" class="dialog-card"><button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button><div class="eyebrow">AUTHORIZED PERSONNEL</div><h2>Welcome back.</h2><p>Use the account created by your system administrator.</p><label class="field">Username<input name="username" autocomplete="username" required maxlength="80"></label><label class="field">Password<input name="password" type="password" autocomplete="current-password" required></label><div id="login-error" class="form-message" role="alert"></div><button class="button button-danger button-full" type="submit">Sign in securely</button><small>Credentials are verified by the FIRETRACK server. No default account is provided.</small></form></dialog>
+  <dialog id="review-dialog" class="dialog"><form id="review-form" method="dialog" class="dialog-card"><button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button><div class="eyebrow">FINAL CHECK</div><h2>Review your report.</h2><p>Check that the location and description are accurate. You can still go back and change them.</p><div id="review-summary" class="review-summary"></div><label class="confirm-row"><input type="checkbox" id="confirm-report" required><span>I confirm these details are accurate to the best of my knowledge. I understand this will not automatically dispatch emergency services.</span></label><button class="button button-danger button-full" type="submit" id="submit-report">Confirm and submit report</button><div id="submit-progress" class="progress-track hidden"><span></span></div><small id="submit-status" aria-live="polite"></small></form></dialog>
+  <dialog id="info-dialog" class="dialog"><div class="dialog-card"><button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button><div id="info-content"></div></div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
